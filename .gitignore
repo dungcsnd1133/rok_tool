@@ -1,0 +1,9 @@
+__pycache__/
+*.pyc
+logs/
+*.log
+.env*
+*.sqlite*
+.playwright-cli/
+auto-tunnel.yml
+shots/

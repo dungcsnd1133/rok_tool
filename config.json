@@ -1,0 +1,12 @@
+{
+  "serial": "emulator-5554",
+  "connect_addr": "127.0.0.1:16384",
+  "package": "com.lilithgame.roc.gp",
+  "threshold": 0.85,
+  "poll_seconds": 0.9,
+  "unknown_patience_seconds": 60.0,
+  "run_seconds": 900,
+  "max_steps": 400,
+  "mail_cooldown_seconds": 90,
+  "max_consecutive_defeats": 3
+}

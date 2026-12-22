@@ -1,0 +1,601 @@
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RokBot · Quản lý MuMu</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f5f6f2;color:#172e2c;font:15px/1.55 "Segoe UI",Arial,sans-serif}
+main,nav{width:min(1120px,92%);margin:auto}header{border-bottom:1px solid #dce3dc;background:white}
+nav,.line,.tabs{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+nav{padding:15px 0}strong.logo{font-size:22px;display:flex;gap:10px;align-items:center;letter-spacing:-1px}
+.logo svg{background:#12493e;border-radius:10px;padding:6px}
+a{color:inherit;text-decoration:none;font-weight:600}a:hover{text-decoration:underline}
+.badge{font-size:13px;display:inline-block;border-radius:30px;background:#fff1d1;color:#86510d;padding:5px 11px;font-weight:600}
+.online{color:#15563e;background:#dbf4e5}
+.hero{background:linear-gradient(115deg,#113b35,#176b57);border-radius:20px;margin:28px 0;padding:32px 36px;color:white;position:relative;overflow:hidden}
+.hero svg{position:absolute;width:330px;right:0;bottom:0}.hero div{position:relative;max-width:68%}
+small{font-weight:700;letter-spacing:2px;color:#ffda95}h1{font-size:clamp(28px,4vw,43px);line-height:1.15;letter-spacing:-1px;margin:10px 0}
+p{margin:5px 0;color:#516662}.hero p{color:#d6e7df}h2{font-size:21px;margin:0;letter-spacing:-.5px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.panel,article{border:1px solid #dde4dd;background:white;border-radius:16px;padding:22px;min-width:0}
+button,select{font:inherit;border-radius:9px;border:1px solid #c9d5ce;background:white;color:inherit;padding:9px 14px;cursor:pointer}
+button{font-weight:600}button:enabled:hover{border-color:#147559;box-shadow:0 1px 5px #14473624}
+button:disabled,select:disabled{opacity:.53;cursor:not-allowed}
+.primary{background:#14664f;color:white;border-color:#14664f}#stop{color:#a63323}
+label{display:block;font-weight:600;font-size:14px;margin:12px 0}
+select{display:block;width:100%;margin-top:4px;font-size:15px;font-weight:400}
+#devices{margin-top:14px;max-height:255px;overflow:auto}
+.device{width:100%;text-align:left;margin:5px 0;overflow-wrap:anywhere}
+.device[aria-pressed=true]{background:#e8f6ed;border-color:#22886c}
+.device span{display:block;font-size:13px;font-weight:400;color:#516662}
+#feedback{overflow-wrap:anywhere;color:#963e18}
+#help,#catalog{margin:28px 0}ol{padding-left:21px}li{margin:7px 0}
+code{background:#eff3ed;padding:3px 6px;border-radius:5px;overflow-wrap:anywhere}
+.tabs{justify-content:flex-start;gap:7px;margin:14px 0}.tabs button{font-size:14px;padding:6px 13px;border-radius:30px}
+[aria-pressed=true]{background:#ccebdc;border-color:#a5d4bc}
+#cards{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+article{padding:18px}h3{font-size:17px;margin:9px 0 3px}article p{font-size:14px}footer{color:#637471;padding:12px 0 25px;font-size:13px}
+@media(max-width:830px){.hero svg{opacity:.25}.hero div{max-width:none}#cards{grid-template-columns:repeat(2,1fr)}.grid{grid-template-columns:1fr}}
+@media(max-width:540px){.hero{padding:23px;margin:18px 0}.panel{padding:16px}#cards{grid-template-columns:1fr}nav a{display:none}.hero svg{width:260px}.line{gap:8px}}
+[hidden]{display:none!important}#access,#monitor{margin-bottom:18px}#screen{display:block;width:100%;max-width:900px;margin:12px auto 0;border-radius:10px}#pin{font:inherit;padding:10px;border-radius:9px;border:1px solid #adc5bb;max-width:100%;letter-spacing:2px}#pairCode{font:bold 24px monospace;color:#12493e;letter-spacing:2px}#access .tabs{margin-bottom:0}#authInfo{color:#854311}
+body.connected .hero,body.connected #session strong{display:none}
+body.connected #access{margin:10px 0;padding:10px 15px}
+body.connected #session{justify-content:flex-end}
+#quick{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:14px 0}
+#quick button{min-height:76px;border-radius:13px;text-align:left;padding:12px;background:#f4faf6}
+#quick span{display:block;font-size:13px;font-weight:400;color:#45655d;margin-top:4px}
+#quick button:first-child{background:#14664f;color:white}#quick button:first-child span{color:#dfefe8}
+summary{cursor:pointer;font-weight:600;color:#14664f;padding:12px 0}#advanced{border-top:1px solid #dae5de}
+#progress{position:sticky;top:4px;z-index:3;background:#123e36;color:white;border-radius:12px;padding:10px 14px;margin:10px 0}
+#progress strong{flex:1;min-width:120px}#progress #stop{background:#ffe8dd;border:0;color:#902b11}
+#console{margin:12px 0}#picker{margin:10px 0}#feedback:empty{display:none}
+@media(max-width:620px){#quick{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}#quick button{padding:10px;font-size:15px}#quick span{font-size:12px}
+#monitor{padding:10px;margin-bottom:10px}#screenTitle{font-size:16px}#monitor .badge{font-size:11px}#screen{margin-top:6px}select{font-size:16px}#session button{padding:6px 12px}#console{padding:14px}}
+#autoAll{width:100%;text-align:left;padding:15px 18px;margin-top:14px;font-size:19px;border-radius:13px;background:#12493e;color:white}
+#autoAll span{display:block;font-size:13px;font-weight:400;color:#d4eee4;margin-top:4px}
+#quick button:first-child{background:#f4faf6;color:inherit}#quick button:first-child span{color:#45655d}
+#devices{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr));gap:8px}
+#devices .device{margin:0;padding:12px;min-height:66px}
+.device[aria-pressed=true]{box-shadow:inset 4px 0 #14664f}
+#current,#screenTitle,#lastStep{overflow-wrap:anywhere}
+#autoAll{background:linear-gradient(112deg,#104637,#18755d);padding:20px;font-size:22px;letter-spacing:.5px}
+#autoAll span{letter-spacing:normal;font-size:15px}
+#autoAll strong{color:#ffe2a6}
+#history{margin:12px 0}#lastStep{margin-top:12px;font-weight:600}
+#progress a{font-size:13px;text-decoration:underline}
+#history{scroll-margin-top:120px}
+#summary{color:#53685f;font-size:14px;margin:6px 0 0}
+#progress{overflow-wrap:anywhere}
+@media (max-width:620px){#autoAll{padding:15px}#devices{grid-template-columns:repeat(2,minmax(0,1fr))}#devices .device{padding:9px;font-size:14px}#progress{font-size:14px;gap:7px}#progress #stop{padding:9px}}
+#pin,#pairCode{font:600 19px monospace;letter-spacing:1px;font-variant-numeric:tabular-nums}
+#pinHelp{display:block;margin-top:8px;color:#345d52;letter-spacing:normal}
+#countdown{font-variant-numeric:tabular-nums;color:#854311}
+#devices .device span{display:block;overflow-wrap:anywhere}
+@media(max-width:540px){#login .tabs{display:grid;grid-template-columns:1fr}#pin,#enter{width:100%;min-height:46px}#devices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}#devices .device{min-width:0;padding:10px}}
+#catalog,#road,#picker{scroll-margin-top:150px}
+#catalog{margin:16px 0}
+#catalog .tabs{gap:6px;justify-content:flex-start}
+#catalog button{min-height:38px}
+#groups button[aria-pressed=true]{background:#12493e;color:white}
+#meters{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+#meters button{text-align:left;padding:12px;background:var(--bg);color:var(--ink);border:2px solid transparent;line-height:1.3}
+#meters button[aria-pressed=true]{border-color:currentColor}
+#meters strong{font-size:28px;display:block}
+#catalog .s0{--bg:#e0f5e9;--ink:#11563c}
+#catalog .s1{--bg:#fff1d3;--ink:#784609}
+#catalog .s2{--bg:#e9ecff;--ink:#393e87}
+#capNote,#capCount,#roadLink,#backDevices{font-size:13px}
+#capNote{margin-top:10px}
+.capSearch{margin:16px 0 8px}
+#findCap{flex:1;min-width:100px;font:inherit;font-size:16px;border:1px solid #b5c8bf;padding:10px;border-radius:10px;color:inherit}
+#roadLink{padding:4px 0;color:#135943;border:none}
+#catalog #cards{display:block;margin-top:8px}
+#cards details{border-top:1px solid #e2e8e5}
+#cards summary{display:grid;grid-template-columns:32px 1fr auto 16px;gap:8px;align-items:center;color:#183c34;list-style:none}
+#cards summary::-webkit-details-marker{display:none}
+#cards summary:after{content:'+';font-size:19px;text-align:center}
+#cards details[open] summary:after{content:'−'}
+#cards summary i{font:600 13px monospace;color:#617871}
+#cards summary span{background:var(--bg);color:var(--ink);border-radius:15px;font-size:12px;padding:4px 9px}
+#cards details p{margin:0 0 10px 40px;max-width:78ch}
+#cards details p:last-child{padding-bottom:6px}
+#road{margin-top:20px;border-radius:14px;background:#f2f7f4;padding:16px}
+#road h3{margin:0}#road ol{padding-left:22px;margin:8px 0}
+#road li{margin-top:12px}#road b{display:block;color:#114c3f}
+#devices .device{display:flex;flex-direction:column;align-items:flex-start}#devices .device .activity{font-size:13px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;margin-top:6px;color:#205748}
+#devices .device .warn{color:#8d420a}
+#errors .err{border-top:1px solid #e2e8e5;padding:8px 0}#errors .err:first-child{border-top:0}
+#errors .err p{margin:2px 0}#errors .err img{display:block;max-width:100%;margin-top:8px;border-radius:8px}
+@media(max-width:620px){nav a[href="#catalog"]{display:inline-block;font-size:14px}#catalog{padding:12px}#meters{gap:5px}#meters button{padding:7px;font-size:12px}#catalog #groups button{padding:6px 9px;font-size:13px}#cards summary{grid-template-columns:24px 1fr 14px;font-size:15px;gap:2px 5px}#cards summary span{grid-column:2;justify-self:start;padding:2px 8px}#cards summary:after{grid-column:3;grid-row:1/3}#cards details p{margin-left:0;font-size:14px}#catalog .capSearch{flex-wrap:nowrap}#catalog .capSearch button{padding:8px}#road{padding:12px}}
+#autoPicker{margin:14px 0 6px;font-size:15px}
+#pickList{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr));gap:8px;margin:12px 0}
+#autoPicker label{display:flex;align-items:center;gap:10px;padding:12px;border:1px solid #ccd9d4;background:#fff;border-radius:12px;cursor:pointer;font-size:15px;line-height:1.3;color:#203c37;letter-spacing:normal;text-transform:none}
+#autoPicker label:has(:checked){background:#ebf7ef;border-color:#569681}
+#autoPicker input{width:21px;height:21px;flex:none;margin:0;accent-color:#126149}
+#autoPicker small,#pickHint{display:block;color:#46605a;font-size:13px;font-weight:400;letter-spacing:normal;margin-top:4px;line-height:1.45}
+#pickAll{padding:8px 10px;font-size:14px}
+</style></head><body>
+<header><nav><strong class="logo"><svg width="37" height="37" viewBox="0 0 32 32" aria-hidden="true"><path fill="#ffda95" d="M3 3h6v5h4V3h6v5h4V3h6v13L16 30 3 16zm8 10 5 7 5-7z" fill-rule="evenodd"/></svg>RokBot</strong><div class="line"><a href="#help">Hướng dẫn</a><a href="#catalog">Tính năng</a><span id="badge" class="badge">Chỉ xem</span></div></nav></header>
+<main>
+<section class="hero"><svg viewBox="0 0 330 185" aria-hidden="true">
+<circle cx="196" cy="104" r="82" fill="#f5cd89"/><path fill="#438b75" d="M0 185 100 87l56 51 49-44 51 36 74-76v132"/>
+<path fill="#17473f" d="M50 185v-54h36V86h-5V68h9v7h8v-7h9v7h8v-7h9v18h-5v37h38V56h-5V35h11v8h9v-8h11v8h9v-8h11v21h-5v67h41V86h-5V68h9v7h8v-7h9v7h8v-7h9v18h-5v45h37v54z"/>
+<path fill="#f5cd89" d="M100 97h6v16h-6zm74-30h7v22h-7zm78 30h6v16h-6zm-93 88v-28a18 18 0 0 1 36 0v28z"/>
+<path stroke="#17473f" stroke-width="3" d="M177 36V6"/><path fill="#d77540" d="M178 6h37l-9 8 9 8h-37z"/></svg>
+<div><small>RISE OF KINGDOMS · MUMU</small><h1>Quản lý thành phố</h1><p id="intro">Chỉ xem hướng dẫn và tính năng. Trang này chưa kết nối với dịch vụ RokBot trên máy chạy MuMu.</p></div></section>
+<section id="access" class="panel" hidden>
+<div id="host" hidden><h2>Ghép nối điện thoại</h2><p>Chỉ nhập mã tại <b>https://auto.hoantienmuasam.net</b>. Mã dùng một lần trong 5 phút. Thiết bị được ghép nối có thể xem game và chạy tác vụ trong 12 giờ.</p>
+<div id="qrBox" hidden><img id="qr" alt="Mã QR ghép nối" style="max-width:100%"><p>Quét bằng camera điện thoại rồi nhấn Kết nối. Không chia sẻ mã này.</p></div>
+<div class="tabs"><button id="pair" class="primary">Tạo mã</button><output id="pairCode" style="user-select:all"></output><strong id="countdown"></strong><button type="button" id="copyCode" hidden>Sao chép mã</button><button id="revoke">Thu hồi mọi phiên</button></div></div>
+<form id="login" hidden><h2>Kết nối với máy chạy MuMu</h2><p>Tạo mã trên bảng điều khiển máy tính, rồi nhập 12 chữ số trong vòng 5 phút. Chỉ đăng nhập trên thiết bị tin cậy.</p><div class="tabs"><input id="pin" aria-label="Mã ghép nối" placeholder="0000 0000 0000" aria-describedby="pinHelp" type="text" inputmode="numeric" autocomplete="one-time-code" required pattern="[0-9]{4} [0-9]{4} [0-9]{4}" size="16"><button id="enter" class="primary">Kết nối</button></div><small id="pinHelp" role="status"></small></form>
+<div id="session" class="line" hidden><strong>Điều khiển từ xa · Phiên 12 giờ</strong><button id="logout">Đăng xuất</button></div>
+<p id="authInfo" role="status"></p></section>
+<section id="picker" class="panel" hidden><div class="line"><h2>Chọn máy MuMu</h2><button id="refresh">Tìm lại</button></div><p id="summary"></p><div id="devices"></div></section>
+<div id="progress" class="line" hidden><strong id="current"></strong><a id="toLog" href="#history" hidden>Nhật ký</a><button id="stop" disabled>Dừng bot</button></div>
+<section class="panel" id="monitor" hidden><div class="line"><h2 id="screenTitle">Màn hình game</h2><span class="badge online">Chỉ xem · 2 giây/lần</span></div><p id="screenHint"></p><img id="screen" hidden alt="Ảnh màn hình game của thiết bị đã chọn"></section>
+<section class="panel" id="console" hidden><h2>Điều khiển thành phố</h2>
+<div id="autoPicker">
+<div class="line"><strong id="pickCount">Chọn tính năng</strong><button type="button" id="pickAll">Chọn tất cả</button></div>
+<div id="pickList"></div>
+<label class="boostChoice"><input type="checkbox" id="speedups" disabled>Dùng vật phẩm tăng tốc</label>
+<p id="pickHint" aria-live="polite"></p></div>
+<small id="speedInfo" style="display:block;color:#425c56;letter-spacing:normal;line-height:1.5;font-weight:500">AUTO chọn vật phẩm theo giờ và phút còn lại. Không dùng đá quý.</small>
+<button id="autoAll" disabled>▶ CHẠY AUTO<span id="autoSummary">Chọn máy để bắt đầu</span></button>
+<div id="quick"></div>
+<p id="feedback" role="status"></p>
+<details id="advanced"><summary>Thêm tác vụ và hẹn giờ</summary>
+<label>Tác vụ<select id="task" disabled></select></label>
+<label>Chế độ<select id="mode" disabled></select></label>
+<div class="grid" id="schedule" hidden>
+<label>Thời lượng<select id="duration"><option value="600">10 phút</option><option value="3600">1 giờ</option><option value="21600">6 giờ</option><option value="86400">24 giờ</option></select></label>
+<label>Nghỉ giữa các lượt<select id="interval"><option value="60">1 phút</option><option value="180" selected>3 phút</option><option value="600">10 phút</option></select></label>
+</div>
+<p id="hint"></p><div class="tabs"><button class="primary" id="run" disabled>Bắt đầu</button></div>
+</details></section>
+<section class="panel" id="history" style="margin-top:18px" hidden><div class="line"><h2>Nhật ký tác vụ</h2><span class="badge" id="runtime"></span></div>
+<p id="lastStep" role="status"></p><pre id="logs" style="background:#103b35;color:#d8f6e9;white-space:pre-wrap;overflow-wrap:anywhere;max-height:260px;overflow:auto;padding:14px;border-radius:10px;font-size:13px"></pre></section>
+<section class="panel" id="inbox" style="margin-top:18px" hidden><div class="line"><h2>Hộp thư lỗi · báo trực tiếp cho trợ lý</h2><span class="badge" id="errorCount"></span></div>
+<p>Lỗi AUTO gặp được ghi kèm ảnh và nhật ký để trợ lý đọc và sửa. Không tạo tiến trình sửa lỗi bên ngoài. Trạng thái “Đã sửa” do người hoặc trợ lý xác nhận sau khi kiểm tra.</p>
+<div id="errors"></div></section>
+<details class="panel" id="help"><summary>Hướng dẫn kết nối và sử dụng</summary>
+<ol><li>Bật ADB trong MuMu, mở game và chọn đúng tài khoản. Đặt màn hình ngang 1280 × 720, ngôn ngữ tiếng Việt.</li>
+<li>Trong thư mục <code>rok_tool</code>, chạy <code>python web_server.py</code>, rồi mở <code>http://127.0.0.1:8765</code> trên cùng máy. Không nhập địa chỉ máy của bạn lên trang công khai.</li>
+<li>Quét mã QR để kết nối điện thoại. Nếu chỉ có một máy, RokBot tự chọn máy đó. Kiểm tra ảnh game rồi chọn việc cần làm.</li></ol>
+<p>Nút Dừng bot chỉ dừng tác vụ trên máy đã chọn. Thao tác đã gửi vào game không thể hoàn tác.</p></details>
+<section id="catalog" class="panel" aria-labelledby="capTitle">
+<div class="line"><h2 id="capTitle">Tính năng AUTO</h2><a href="#picker" id="backDevices">↑ Về điều khiển</a></div>
+<p>Đánh giá ngày 21/12/2026 theo mã nguồn, kiểm thử và các lần chạy. Trạng thái từng máy hiển thị ở khu vực điều khiển.</p>
+<div id="groups" class="tabs" aria-label="Phạm vi"></div>
+<div id="meters" aria-label="Lọc theo mức hoàn thiện"></div>
+<p id="capNote">“Hoàn thiện” áp dụng cho phạm vi ghi trong từng mục. Chưa xác nhận AUTO chạy liên tục 24/7.</p>
+<div class="line capSearch"><input type="search" id="findCap" aria-label="Tìm tính năng" placeholder="Tìm tính năng, ví dụ tăng tốc"><button id="resetCap">Xóa lọc</button></div>
+<div class="line"><strong id="capCount" role="status"></strong><button id="roadLink">Đề xuất nâng cấp ↓</button></div>
+<div id="cards"></div>
+<div id="road"><h3>Đề xuất nâng cấp</h3><p>Chưa triển khai · xếp theo mức ảnh hưởng đến thời gian máy nhàn rỗi.</p>
+<ol>
+<li><b>Ưu tiên 1 · Phát hiện máy kẹt</b>So sánh ảnh, thời gian chờ và kết quả tác vụ. Khi không có tiến triển, hiển thị lý do, số lần thử lại và lỗi đã ghi vào hộp thư ngay trên thẻ máy.</li>
+<li><b>Ưu tiên 2 · Tận dụng thợ và hàng đợi rảnh</b>Theo dõi từng thợ, trại quân và Học viện. Khi thiếu tài nguyên, chọn việc khác có đủ điều kiện rồi quay lại nhiệm vụ chính.</li>
+<li><b>Ưu tiên 3 · Kiểm soát vật phẩm</b>Đặt hạn mức mỗi máy cho tăng tốc, chìa khóa và gói tài nguyên. Hiển thị số lượng trước và sau, cảnh báo nếu vượt mức Nhà kho bảo vệ.</li>
+<li><b>Tiếp theo · Mở rộng nhiệm vụ bản đồ</b>Chọn cấp quân man rợ, giới hạn điểm hành động và xác minh mỏ trống trước khi điều quân. Theo dõi kết quả đến khi quân trở về.</li>
+</ol></div></section>
+<footer>RokBot · Dữ liệu thiết bị chỉ hiển thị trên máy chủ hoặc trong phiên đã ghép nối.</footer>
+</main><script>
+'use strict';
+const get=id=>document.getElementById(id);
+const catalog=[["Xây dựng","1","Theo điều kiện nâng Tòa thị chính đến cấp 11. Có thể lần theo công trình cần nâng trước.","Có thể lặp lại một điều kiện khi góc nhìn thay đổi. Cần xác nhận thợ bắt đầu làm sau mỗi lần bấm."],
+["Huấn luyện","1","Nhận quân đã luyện và giao lượt mới cho bộ binh, cung thủ, kỵ binh và xe công thành khi đủ tài nguyên.","Chưa cân đối đội hình theo mục tiêu của từng thành."],
+["Nghiên cứu","1","Nhận nghiên cứu hoàn tất, mở Học viện và xử lý một số cấp Thủy lợi, Cưa tay.","Chưa tự chọn mọi công nghệ quân sự. Kỷ luật quân sự vừa được làm trực tiếp."],
+["Tài nguyên","1","Thu hoạch trong thành theo lượt hoặc hẹn giờ. Có xử lý một số bước thu thập ngoài bản đồ.","Chưa kiểm chứng trọn vòng tìm mỏ trống, điều quân và trở về."],
+["Tướng","1","AUTO tất cả dùng sách đến giới hạn sao hiện tại nếu đủ sách và đọc được cấp. Kiểm tra kỹ năng, tài năng và nâng từ 1 lên 2 sao theo mẫu.","Chưa có chiến lược phân bổ sách và tượng cho toàn bộ đội hình."],
+["Bệnh viện","1","Nhận diện thương binh, chọn chữa theo thời gian và nhận quân đã khỏi.","Chưa kiểm chứng mọi mức chi phí và tình huống thiếu tài nguyên."],
+["Liên minh","1","Bấm giúp đồng minh và gửi yêu cầu trợ giúp xây dựng khi thấy nút phù hợp.","Cần xác minh game đã tiếp nhận từng yêu cầu và theo dõi số lượt trợ giúp."],
+["Nhiệm vụ và thưởng","1","Nhận thưởng chính, phụ, ngày và rương điểm. Chuyển sang xây dựng, luyện quân hoặc nghiên cứu khi bị chặn.","Chưa xử lý hết nhiệm vụ ở cuối danh sách. Một số nút nhận có thể giữ nguyên vị trí sau khi bấm."],
+["Đánh dã man","2","Đã có nhận diện và điều quân trong một số bước hướng dẫn. Đánh cấp 2 ngoài bản đồ đã được thực hiện trực tiếp.","Chưa tự tìm và đánh theo cấp trên bản đồ thường. Cần kiểm tra mục tiêu, quân rảnh và điểm hành động."],
+["Chiến dịch","1","AUTO nhận diện Con Đường Báo Thù, vào trận, theo dõi kết quả và giới hạn số lần thua.","Chưa tự điều chỉnh đội hình cho từng màn. Không bảo đảm vượt màn 40."],
+["Trinh sát","1","Xử lý hướng dẫn Trại trinh sát, Kính viễn vọng, cứu dân làng và nhận thưởng.","Chưa tự khám phá toàn bộ bản đồ. Hiệu ứng hướng dẫn có thể che nút."],
+["Quán rượu","1","Nhận rương miễn phí và mở rương bằng chìa bạc, vàng có sẵn tại Nhà Kết Giao.","Đã thử mở 15 chìa bạc và 1 chìa vàng. Cần kiểm thử thêm các số lượng và bảng tướng mới."],
+["Túi đồ","2","Phát hiện chấm đỏ và xem vật phẩm. Đã mở các gói tài nguyên bằng thao tác trực tiếp.","Chưa tự dùng tối đa toàn bộ túi. Nên có giới hạn theo sức bảo vệ Nhà kho và loại vật phẩm."],
+["Quản lý thiết bị","0","Chọn máy MuMu, chạy, dừng riêng và xem nhật ký của từng máy trên web.","Áp dụng cho các máy đã kết nối ADB. Trạng thái đang chạy chỉ xác nhận tiến trình còn hoạt động."],
+["Búa và đặt công trình","1","Nhận diện một số thẻ kinh tế, quân sự, đặt khi vị trí hợp lệ và xem mục trang trí.","Cần kiểm tra số lượng trước và sau khi xây, thử vị trí khác nếu bị chắn."],
+["Tăng tốc xây dựng","1","Ưu tiên gói lớn nhất còn dư ít nhất 12 giây, kiểm tra gợi ý nhân số lượng và đọc lại đồng hồ.","Có thể bỏ sót số lượng khi nút che chữ. Công tắc web chỉ áp dụng cho tăng tốc xây dựng."],
+["Thông báo và thư","1","Đọc một số chấm đỏ, thư, quà miễn phí và sự kiện người mới.","Chưa bao phủ mọi sự kiện hoặc bố cục mới. Chấm đỏ không luôn đồng nghĩa có quà."],
+["Bố trí công trình","2","Máy 2 thử nghiệm di chuyển công trình và xử lý một số cây theo hướng dẫn.","Chưa sắp xếp toàn thành hay dọn hết cây. Cần xem trước sơ đồ và kiểm tra đường đi."],
+["Phục hồi khi kẹt","1","Thử lại sau 15–45 giây với lỗi đã phân loại, khôi phục một số góc nhìn, cửa sổ và kết nối ADB.","Màn hình lạ vẫn có thể lặp. Cần nhận biết thời gian không có tiến triển."],
+["Báo lỗi trực tiếp cho trợ lý","1","AUTO ghi lỗi đã phát hiện theo từng máy vào hộp thư cục bộ, kèm ảnh chẩn đoán và nhật ký; web hiển thị danh sách và cho phép đánh dấu đã xử lý.","Trợ lý chỉ đọc hộp thư khi đang có lượt làm việc; chưa tự đánh thức trợ lý. Không còn tiến trình sửa mã tự động bên ngoài."],
+["Ghép nối bằng QR và mã","0","Quét QR hoặc nhập mã 12 số, đếm ngược 5 phút, sao chép và thu hồi phiên từ máy chủ.","Mã dùng một lần. Chỉ tạo mã trên máy chủ và đăng nhập thiết bị tin cậy."],
+["Xem màn hình từ xa","0","Xem ảnh máy đã chọn, làm mới mỗi 2 giây khi trang đang mở và kết nối hợp lệ.","Chỉ xem. Cần game ở phía trước, đúng độ phân giải và kết nối ADB."],
+["Hẹn giờ thu hoạch","0","Chọn chạy 10 phút, 1 giờ, 6 giờ hoặc 24 giờ và đặt khoảng nghỉ giữa các lượt.","Chỉ áp dụng cho thu hoạch định kỳ trong mục Thêm tác vụ và hẹn giờ."]];
+function element(tag,txt){const e=document.createElement(tag);e.textContent=txt;return e}
+const levels=['Hoàn thiện','Một phần','Đang phát triển'];
+const scopes=['14 nhóm gốc','9 bổ sung','Tất cả 23'];
+let capGroup=0,capLevel=-1;
+function fold(s){return s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replaceAll('đ','d')}
+function drawCatalog(){
+ const q=fold(get('findCap').value.trim());
+ const rows=catalog.map(([title,state,info,note],i)=>({title,state:Number(state),info,note,i}))
+ .filter(r=>capGroup===2||(r.i<14?0:1)===capGroup);
+ const cards=get('cards');cards.replaceChildren();
+ [...get('groups').children].forEach((b,i)=>b.setAttribute('aria-pressed',String(i===capGroup)));
+ [...get('meters').children].forEach((b,i)=>{
+  b.firstChild.textContent=rows.filter(r=>r.state===i).length;
+  b.setAttribute('aria-pressed',String(i===capLevel))
+ });
+ for(const r of rows){
+  if(capLevel!==-1&&capLevel!==r.state)continue;
+  if(q&&!fold([r.title,r.info,r.note].join(' ')).includes(q))continue;
+  const d=document.createElement('details'),s=document.createElement('summary');
+  s.className='s'+r.state;
+  s.append(element('i',r.i<14?String(r.i+1).padStart(2,'0'):'+'+(r.i-13)),element('b',r.title),element('span',levels[r.state]));
+  const p=element('p',r.note);p.prepend(element('strong',r.state===0?'Phạm vi · ':'Giới hạn · '));
+  d.append(s,element('p',r.info),p);
+  if(q)d.open=true;
+  cards.append(d)
+ }
+ get('capCount').textContent=cards.childElementCount+' / '+rows.length+' mục · Chạm để xem chi tiết';
+ if(!cards.childElementCount)cards.append(element('p','Không có mục phù hợp. Thử tìm trong Tất cả 23 hoặc xóa lọc.'))
+}
+scopes.forEach((name,i)=>{
+ const b=element('button',name);b.onclick=()=>{capGroup=i;capLevel=-1;drawCatalog()};get('groups').append(b)
+});
+levels.forEach((name,i)=>{
+ const b=element('button',name);b.className='s'+i;b.prepend(element('strong',''));b.onclick=()=>{capLevel=capLevel===i?-1:i;drawCatalog()};get('meters').append(b)
+});
+get('resetCap').onclick=()=>{capLevel=-1;get('findCap').value='';drawCatalog()};
+get('findCap').oninput=drawCatalog;
+get('roadLink').onclick=()=>get('road').scrollIntoView();
+drawCatalog();
+function elapsedText(seconds){
+ const minutes=Math.floor(seconds/60);
+ return minutes>=60?Math.floor(minutes/60)+' giờ '+minutes%60+' phút':minutes?minutes+' phút '+seconds%60+' giây':seconds+' giây'
+}
+function activity(d){
+ const last=d.lines?.filter(Boolean).at(-1)||'';
+ const stamp=last.match(/^\d\d:\d\d:\d\d/)?.[0]||'';
+ const info=last.replace(/^\d\d:\d\d:\d\d\s+(INFO|WARNING|ERROR)?\s*/,'');
+ const retry=info.match(/AUTO retry .* in (\d+)s/);
+ const label=retry?'Thử lại sau '+retry[1]+' giây':/Chưa xác định được|unverified|chưa thay đổi|check screen|Hộp thư lỗi · không ghi/i.test(info)?'Cần kiểm tra nhật ký':info.startsWith('Hộp thư lỗi ·')?'Đã ghi vào hộp thư lỗi':info;
+ const line=element('span',[stamp,label.slice(0,76)+(label.length>76?'…':'')].filter(Boolean).join(' · '));
+ line.className='activity'+(retry||label.startsWith('Cần kiểm tra')?' warn':'');
+ return line
+}
+const tasks={status:'Trạng thái',inspect:'Đọc bảng đang mở','dry-run':'Quan sát chiến dịch · 60 giây',work:'Thu hoạch lặp lại · 24 giờ',grow:'Phát triển thành phố','grow-wall':'Phát triển tường thành',mill:'Nâng nhà máy gỗ',barracks:'Nâng doanh trại',infantry:'Huấn luyện bộ binh',harvest:'Thu hoạch một lượt','build-mill':'Xây nhà máy gỗ',hero:'Tôn Tử · một sách 100 EXP'};
+const task=get('task'),mode=get('mode'),labels={preview:'Xem trước',open:'Mở giao diện',execute:'Thực hiện'};
+tasks.work='Thu hoạch định kỳ';
+tasks.auto='Chạy một lượt';
+tasks.hall10='AUTO theo lựa chọn';
+const goalNote='AUTO theo lựa chọn. Bot có thể dùng tài nguyên thường và vật phẩm trong game để phát triển thành phố. Không dùng đá quý. Kiểm tra đúng máy và tài khoản trước khi chạy.';
+const autoNote='Chạy một lượt từ thành phố 1280×720. Thu tài nguyên, nhận thư, dùng tối đa 1 sách 100 EXP cho Tôn Tử, luyện bộ binh, nâng 1 công trình, xây thêm 1 nhà máy gỗ và đánh tối đa 3 trận. Có tiêu tài nguyên. Bỏ qua việc chưa sẵn sàng, dừng khi gặp màn hình lạ.';
+Object.assign(tasks,{'harvest-food':'Chỉ thu lương thực','harvest-wood':'Chỉ thu gỗ','harvest-stone':'Chỉ thu đá'});
+for(const n of [1,3,5])tasks['campaign-'+n]='Chiến dịch · tối đa '+n+' trận';
+for(const [id,title] of Object.entries(tasks))task.add(new Option(title,id));
+const localPage=['127.0.0.1','localhost','[::1]'].includes(location.hostname)&&location.port==='8765';
+const remote=location.origin==='https://auto.hoantienmuasam.net';
+const permitted=remote||localPage;
+if(localPage){
+ const access=get('access');
+ get('help').before(access);
+ const link=element('a','Ghép nối QR');
+ link.href='#access';
+ link.style.display='inline-block';
+ get('badge').before(link)
+}
+if(remote && location.hash.startsWith('#pair=')){
+ const code=location.hash.slice(6);
+ history.replaceState(null,'',location.pathname);
+ if(/^\d{12}$/.test(code))get('pin').value=code
+}
+let authBusy=false,codeTimer,epoch=0,frameURL='',request=null,loggedOut=false;
+function clearFrame(){
+ if(request)request.abort();
+ request=null;
+ get('screen').hidden=true;get('screen').removeAttribute('src');
+ if(frameURL)URL.revokeObjectURL(frameURL);
+ frameURL=''
+}
+async function capture(){
+ if(!local||!selected||document.hidden||request)return;
+ const controller=new AbortController();request=controller;
+ const timeout=setTimeout(()=>controller.abort(),7000);
+ let url='';
+ try{
+  const res=await fetch('/api/frame?serial='+encodeURIComponent(selected),{cache:'no-store',mode:'same-origin',redirect:'error',signal:controller.signal});
+  if(res.status===401&&request===controller)disconnect();
+  if(!res.ok||!res.headers.get('content-type')?.startsWith('image/jpeg'))throw Error();
+  url=URL.createObjectURL(await res.blob());
+  const img=new Image();img.src=url;await img.decode();
+  if(request!==controller||document.hidden)return;
+  if(frameURL)URL.revokeObjectURL(frameURL);
+  frameURL=url;url='';get('screen').src=frameURL;get('screen').hidden=false;get('screenHint').textContent=''
+ }catch{
+  if(request===controller){clearFrame();get('screenHint').textContent='Không có ảnh. Đảm bảo game đang mở ở phía trước trên MuMu.'}
+ }finally{
+  clearTimeout(timeout);if(url)URL.revokeObjectURL(url);
+  if(request===controller)request=null
+ }
+}
+function disconnect(){
+ epoch++;local=false;selected='';devices=[];clearFrame();get('feedback').textContent='';reset();render()
+}
+function eraseCode(){
+ clearInterval(codeTimer);get('countdown').textContent='';get('pairCode').textContent='';get('copyCode').hidden=true;
+ get('qrBox').hidden=true;get('qr').removeAttribute('src')
+}
+get('copyCode').onclick=async()=>{
+ const field=get('pairCode'),code=field.textContent.replace(/\s/g,'');
+ if(!localPage||!/^\d{12}$/.test(code))return;
+ try{
+  await navigator.clipboard.writeText(code);
+  get('authInfo').textContent='Đã sao chép 12 chữ số.';
+ }catch{
+  const range=document.createRange();range.selectNodeContents(field);
+  const selection=window.getSelection();selection.removeAllRanges();selection.addRange(range);
+  get('authInfo').textContent='Đã chọn mã. Nhấn Ctrl+C để sao chép.';
+ }
+};
+async function auth(path){
+ if(authBusy)return;
+ authBusy=true;epoch++;get('authInfo').textContent='Đang xử lý…';
+ for(const key of ['pair','revoke','enter','logout'])get(key).disabled=true;
+ if(path==='logout'){loggedOut=true;disconnect()}
+ if(localPage)eraseCode();
+ try{
+  const code=get('pin').value.replace(/\s/g,'');get('pin').value='';formatPin();
+  const data=await api(path,path==='login'?{code}:{});
+  if(path==='pair'){
+   if(!/^[0-9]{12}$/.test(data.code))throw Error();
+   get('pairCode').textContent=data.code.match(/.{4}/g).join(' ');
+   get('copyCode').hidden=false;
+   if(data.qr){
+    get('qr').src='data:image/png;base64,'+data.qr;get('qrBox').hidden=false
+   }
+   const end=Date.now()+300000;
+   function tick(){
+    const left=Math.ceil((end-Date.now())/1000);
+    if(left<=0){eraseCode();get('authInfo').textContent='Mã đã hết hạn.';return}
+    get('countdown').textContent=Math.floor(left/60)+':'+String(left%60).padStart(2,'0')
+   }
+   tick();codeTimer=setInterval(tick,1000)
+  }
+  if(path==='login')loggedOut=false;
+  get('authInfo').textContent=({pair:'',login:'',revoke:'Đã thu hồi các phiên.',logout:'Đã đăng xuất.'})[path]
+ }catch(err){
+  get('authInfo').textContent=path==='login'?err.message:path==='logout'?'Chưa xác nhận đăng xuất. Hãy tải lại và đăng xuất lại.':'Yêu cầu thất bại. Kiểm tra kết nối.'
+ }finally{
+  authBusy=false;
+  for(const key of ['pair','revoke','enter','logout'])get(key).disabled=false;
+  formatPin();
+  if(!loggedOut)refresh()
+ }
+}
+function formatPin(){
+ const field=get('pin'), raw=field.value;
+ const digits=raw.replace(/[\s-]/g,'');
+ const valid=/^\d{0,12}$/.test(digits);
+ if(valid){
+  const pos=raw.slice(0,field.selectionStart).replace(/[\s-]/g,'').length;
+  field.value=(digits.match(/.{1,4}/g)||[]).join(' ');
+  const caret=pos+Math.max(0,Math.floor((pos-1)/4));
+  field.setSelectionRange(caret,caret)
+ }
+ get('pinHelp').textContent=!valid?'Chỉ nhập đúng 12 chữ số.':digits.length===12?'Đã đủ 12 số. Nhấn Kết nối.':digits.length+'/12 số · Có thể dán cả mã';
+ get('enter').disabled=authBusy||!valid||digits.length!==12
+}
+get('pin').oninput=formatPin;
+formatPin();
+get('login').onsubmit=e=>{e.preventDefault();if(remote)auth('login')};
+get('logout').onclick=()=>{if(remote)auth('logout')};
+get('pair').onclick=()=>{if(localPage)auth('pair')};
+get('revoke').onclick=()=>{if(localPage&&confirm('Đăng xuất tất cả thiết bị từ xa?'))auth('revoke')};
+let local=false,devices=[],errors=[],selected='',sending=false,checking=false;
+const deviceName=serial=>({'emulator-5554':'Máy 1','127.0.0.1:16416':'Máy 2'})[serial]||serial;
+function drawErrors(){
+ const box=get('errors'),rows=errors.slice(0,8);
+ get('inbox').hidden=!local||!rows.length;
+ get('errorCount').textContent=rows.filter(e=>e.status==='moi').length+' mới · '+rows.length+' gần nhất';
+ const sig=rows.map(e=>e.folder+e.status).join('|');
+ if(box.dataset.sig===sig)return;
+ box.dataset.sig=sig;box.replaceChildren();
+ const names={moi:'Mới',dang_xem:'Đang xem',da_sua:'Đã sửa'};
+ for(const e of rows){
+  const d=document.createElement('div');d.className='err';
+  d.append(element('strong',deviceName(e.serial)+' · '+(names[e.status]||e.status)),element('p',e.reason||''));
+  d.append(element('p',(e.created_text||'')+(e.note?' · '+e.note:'')));
+  if(e.has_image){
+   const im=document.createElement('img');im.loading='lazy';im.hidden=true;im.alt='Ảnh lỗi '+e.reason;
+   im.src='/api/error_image?folder='+encodeURIComponent(e.folder);
+   const btn=element('button','Xem ảnh');btn.type='button';btn.onclick=()=>{im.hidden=!im.hidden};
+   d.append(btn,im);
+  }
+  if(e.status!=='da_sua'){
+   const b=element('button','Đã xử lý');b.type='button';
+   b.onclick=async()=>{b.disabled=true;try{await api('errors',{folder:e.folder,status:'da_sua'})}catch(err){b.disabled=false;get('feedback').textContent=err.message}refresh()};
+   d.append(b);
+  }
+  box.append(d);
+ }
+}
+for(const [id,title,note,choice] of [
+ ['harvest','Thu tài nguyên','Một lượt trong thành','execute'],
+ ['work','Tự thu 10 phút','Mỗi phút một lượt','execute'],
+ ['campaign-1','Đánh 1 trận','Mở từ menu Báo Thù','execute'],
+ ['grow','Kiểm tra nâng nhà','Chỉ mở bảng nâng cấp','open'],
+ ['infantry','Xem đội quân','Mở bảng luyện bộ binh','open'],
+ ['hero','Xem Tôn Tử','Mở bảng EXP, chưa dùng sách','open']
+]){
+ const b=element('button',title);b.append(element('span',note));
+ b.onclick=()=>send('run',{task:id,mode:choice,...(id==='work'?{seconds:600,interval:60}:{})},title+' · '+note);
+ get('quick').append(b)
+}
+for(const id of ['help'])document.querySelector('a[href="#'+id+'"]').onclick=()=>{get(id).open=true};
+let featureAPI=false,pickerKey='';
+const groups=[
+ ['quests','Nhiệm vụ','Ưu tiên nhiệm vụ chính, việc phụ và nhận thưởng. Có thể mở trinh sát, nghiên cứu hoặc chiến dịch.'],
+ ['notices','Đọc thông báo','Chấm đỏ, thư, sự kiện và quà miễn phí'],
+ ['build','Nâng cấp công trình','Điều kiện xây dựng và Tòa thị chính đến cấp 11'],
+ ['hammer','Búa xây dựng','Kiểm tra và đặt công trình mới'],
+ ['training','Huấn luyện và nghiên cứu','Kiểm tra doanh trại và Học viện'],
+ ['commanders','Chỉ huy','Có thể dùng sách và vật phẩm nâng tướng'],
+ ['tavern','Quán rượu','Mở rương và dùng chìa khóa'],
+ ['care','Thu hoạch và bệnh viện','Thu tài nguyên trong thành và kiểm tra thương binh'],
+ ['alliance','Hỗ trợ liên minh','Giúp đồng minh và gửi yêu cầu hỗ trợ']
+];
+for(const [id,name,note] of groups){
+ const row=document.createElement('label');
+ row.innerHTML='<input type="checkbox" disabled value="'+id+'"><span><b>'+name+'</b><small>'+note+'</small></span>';
+ get('pickList').append(row)
+}
+const canBoost=keys=>keys.includes('build')||(selected==='emulator-5554'&&keys.some(k=>k==='quests'||k==='training'));
+const choices=()=>Array.from(get('pickList').querySelectorAll('input'));
+const chosen=()=>choices().filter(x=>x.checked).map(x=>x.value);
+function savePicker(){
+ try{localStorage.setItem('rok.auto.'+selected,JSON.stringify({features:chosen(),speedups:get('speedups').checked}))}catch{}
+ controls()
+}
+get('autoPicker').onchange=savePicker;
+get('pickAll').onclick=()=>{const all=chosen().length===groups.length;for(const x of choices())x.checked=!all;savePicker()};
+function controls(){
+ const current=devices.find(d=>d.serial===selected);
+ const active=local&&current&&!sending,running=current?.status==='running';
+ for(const id of ['task','mode','run','duration','interval'])get(id).disabled=!active||running;
+ get('stop').disabled=!active||!running;
+ get('stop').hidden=!running;
+ const boost=get('speedups'),key=JSON.stringify([selected,running,current?.task,current?.features,featureAPI]);
+ if(key!==pickerKey){
+   pickerKey=key;
+   let settings;
+   try{settings=JSON.parse(localStorage.getItem('rok.auto.'+selected))}catch{}
+   if(running&&current.task==='hall10')settings=current;
+   for(const x of choices())x.checked=Array.isArray(settings?.features)?settings.features.includes(x.value):true;
+   boost.checked=settings?.speedups??true
+ }
+ const choice=chosen(),locked=!active||running||!featureAPI;
+ for(const x of choices())x.disabled=locked;
+ get('pickAll').disabled=locked;
+ get('pickAll').textContent=choice.length===groups.length?'Bỏ chọn hết':'Chọn tất cả';
+ get('pickCount').textContent='Đã chọn '+choice.length+'/'+groups.length;
+ boost.disabled=locked||!canBoost(choice);
+ get('pickHint').textContent=!current?'Chọn máy để thiết lập AUTO.':!featureAPI?'Máy chủ chưa hỗ trợ lựa chọn.':running?'Dừng AUTO để thay đổi lựa chọn.':!choice.length?'Chọn ít nhất một tính năng.':'Lưu riêng cho máy này trên trình duyệt. Khôi phục màn hình luôn bật.';
+ get('speedInfo').textContent=!canBoost(choice)?'Chọn nhóm có hỗ trợ tăng tốc.':boost.checked?(choice.includes('build')?'Xây dựng. ':'')+(selected==='emulator-5554'&&choice.some(k=>k==='quests'||k==='training')?'Nghiên cứu tại Học viện. ':'')+'Chỉ dùng vật phẩm sẵn có, không dùng đá quý.':'Đã tắt tăng tốc.';
+ get('autoAll').disabled=locked||!choice.length;
+ get('autoSummary').textContent=running?'Đang chạy · '+selected:choice.length+' nhóm · '+(selected||'Chưa chọn máy');
+ for(const b of get('quick').children)b.disabled=!active||running;
+ get('run').textContent=labels[mode.value]+' · '+tasks[task.value];
+ get('schedule').hidden=task.value!=='work';
+ get('refresh').disabled=!permitted||sending||checking;
+ get('hint').textContent={preview:'Chỉ đọc màn hình, không chạm.',open:'Có chạm để điều hướng. Kiểm tra màn hình sau khi mở.',execute:'Có thể tiêu tài nguyên hoặc sách EXP. Kiểm tra tài khoản trước khi chạy.'}[mode.value]
+ if(task.value==='hall10'&&mode.value==='execute')get('hint').textContent=goalNote;
+ if(task.value==='auto'&&mode.value==='execute')get('hint').textContent=autoNote;
+ if(task.value.startsWith('campaign-'))get('hint').textContent+=' Mở menu thành phố có nút Báo Thù, chiến dịch hoặc đội hình ở 1280×720. Dừng sau 3 trận thua liên tiếp hoặc 15 phút.';
+}
+function reset(){
+ mode.replaceChildren(new Option(labels.preview,'preview'));
+ if(!['status','inspect','dry-run'].includes(task.value)){
+  if(!['auto','work','hall10'].includes(task.value)&&!task.value.startsWith('campaign-')&&!task.value.startsWith('harvest'))mode.add(new Option(labels.open,'open'));
+  mode.add(new Option(labels.execute,'execute'))
+ }
+ controls()
+}
+task.onchange=reset;mode.onchange=controls;reset();
+const intro=get('intro').textContent;
+function render(){
+ const states={idle:'Đang rảnh',running:'Đang chạy',done:'Hoàn tất',stopped:'Đã dừng',attention:'Cần kiểm tra'};
+ const job=devices.find(d=>d.serial===selected);
+ document.body.classList.toggle('connected',local);
+ get('picker').hidden=!local;get('backDevices').hidden=!local;
+ get('summary').textContent=devices.length+' máy kết nối · '+devices.filter(d=>d.status==='running').length+' đang chạy'+(selected?'':' · Chọn máy để điều khiển');
+ get('console').hidden=get('progress').hidden=!local||!job;
+ get('current').textContent=job?[job.serial,states[job.status],tasks[job.task],job.mode==='preview'?'Xem trước':''].filter(Boolean).join(' · '):'';
+ get('toLog').hidden=get('history').hidden=!local||!job?.task;
+ get('runtime').textContent=job?.task?[states[job.status],labels[job.mode],elapsedText(job.elapsed||0)].join(' · '):'';
+ const lines=job?.lines?.join('\n')||'';
+ get('lastStep').textContent=job?.task?(job.lines?.filter(Boolean).at(-1)||'Chưa có thông tin bước thực hiện.'):'';
+ if(get('logs').textContent!==lines){
+  get('logs').textContent=lines;get('logs').scrollTop=get('logs').scrollHeight
+ }
+ get('access').hidden=!permitted;get('host').hidden=!localPage;
+ get('login').hidden=!remote||local;get('session').hidden=!remote||!local;
+ get('monitor').hidden=!local||!selected;get('screenTitle').textContent='Màn hình · '+selected;
+ const list=get('devices');list.replaceChildren();
+ get('badge').textContent=local?(remote?'Đã ghép nối':'Đã kết nối cục bộ'):'Chỉ xem';
+ get('badge').className=local?'badge online':'badge';
+ get('intro').textContent=local?'Chọn thiết bị để xem trạng thái hoặc chạy một tác vụ.':remote?'Đăng nhập để xem game và quản lý tác vụ trên máy chạy MuMu.':intro;
+ if(!devices.length)list.append(element('p',local?'Không thấy thiết bị. Kiểm tra ADB trong MuMu.':'Chưa kết nối. Xem hướng dẫn bên dưới.'));
+ for(const d of devices){
+  const b=element('button',deviceName(d.serial));b.className='device';b.disabled=sending;
+  b.setAttribute('aria-pressed',String(selected===d.serial));
+  if(b.textContent!==d.serial)b.append(element('span',d.serial));
+  b.append(element('span',[states[d.status]||d.status,d.task==='hall10'?'AUTO':tasks[d.task],d.status==='running'&&Number.isFinite(d.elapsed)?elapsedText(d.elapsed):''].filter(Boolean).join(' · ')));
+  if(d.status==='running'&&d.task==='hall10')b.append(element('span',d.speedups?'Tăng tốc · Bật':'Tăng tốc · Tắt'));
+  if(d.lines?.length)b.append(activity(d));
+  b.onclick=()=>{clearFrame();selected=d.serial;get('screenHint').textContent='Đang tải ảnh…';capture();get('feedback').textContent='';reset();render()};
+  list.append(b)
+ }
+ drawErrors();
+ controls()
+}
+async function api(path,body){
+ const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),15000);
+ let res;
+ try{res=await fetch(new URL('/api/'+path,location.origin),{cache:'no-store',redirect:'error',mode:'cors',referrerPolicy:'same-origin',credentials:'same-origin',
+ headers:{'X-RokBot':'local','Content-Type':'application/json'},method:body?'POST':'GET',
+ body:body?JSON.stringify(body):undefined,signal:controller.signal})}
+ catch(e){throw Error(e.name==='AbortError'?'Máy chủ phản hồi chậm. Hãy thử lại.':'Không gửi được yêu cầu. Thử mở bằng Safari hoặc Chrome và đổi mạng.')}
+ finally{clearTimeout(timer)}
+ if(res.status===401&&path!=='login'){disconnect();throw Error('Cần đăng nhập lại.')}
+ if(res.status===403){
+   const ray=res.headers.get('cf-ray')||'';
+   const json=(res.headers.get('content-type')||'').includes('application/json');
+   const detail=json?await res.json().catch(()=>null):null;
+   if(detail?.reason)throw Error('403-RB-'+detail.reason+' · Không xác minh được yêu cầu. '+ray);
+   if(detail && Object.keys(detail).length===0)throw Error('403-RB · RokBot không xác minh được nguồn yêu cầu. '+ray);
+   throw Error('403-WEB · Yêu cầu bị chặn trên đường tới RokBot. '+ray);
+ }
+ if(res.status===401&&path==='login')throw Error('Mã sai, đã dùng hoặc hết hạn. Hãy dùng mã mới nhất.');
+ const data=await res.json().catch(()=>{throw Error('Máy chủ trả về phản hồi không hợp lệ (HTTP '+res.status+').')});
+ if(!res.ok||data.error||data.ok===false)throw Error(data.error||'Yêu cầu bị từ chối.');
+ return data
+}
+async function refresh(){
+ if(document.hidden)return;
+ if(checking||sending||!permitted||authBusy||loggedOut)return;
+ const version=epoch;
+ checking=true;controls();
+ try{
+  const data=await api('status');
+  if(epoch!==version){checking=false;controls();return}
+  if(data.local!==localPage||!Array.isArray(data.devices)||data.devices.some(d=>typeof d.serial!=='string'))throw Error();
+  featureAPI=data.featureSelection===true;local=true;devices=data.devices;errors=Array.isArray(data.errors)?data.errors:[]
+ }catch{if(epoch===version)disconnect()}
+ if(!devices.some(d=>d.serial===selected)){selected='';clearFrame();reset()}
+ const auto=local&&!selected&&devices.length===1;
+ if(auto){selected=devices[0].serial;get('screenHint').textContent='Đang tải ảnh…';reset()}
+ checking=false;render();if(auto)capture()
+}
+async function send(action,quick=null,title=''){
+ if(!permitted||!local||sending||!selected)return;
+ const payload={serial:selected};
+ if(action==='run'){
+  Object.assign(payload,quick||{task:task.value,mode:mode.value});
+  if(payload.task==='hall10'&&payload.mode==='execute'){
+   payload.features=chosen();
+   if(!featureAPI||!payload.features.length){get('feedback').textContent='Chọn tính năng trước khi chạy AUTO.';return}
+   payload.speedups=canBoost(payload.features)&&get('speedups').checked;
+   title=goalNote+'\n'+groups.filter(g=>payload.features.includes(g[0])).map(g=>g[1]).join(' · ')+'\nDùng vật phẩm tăng tốc '+(payload.speedups?'BẬT · chọn vật phẩm phù hợp thời gian còn lại':'TẮT');
+   quick=payload;
+  }
+  if(!quick&&task.value==='work')Object.assign(payload,{seconds:Number(get('duration').value),interval:Number(get('interval').value)});
+  if(payload.mode!=='preview'&&!confirm(selected+'\n'+(quick?title:tasks[task.value]+' · '+labels[mode.value]+'\n'+get('hint').textContent)+'\nTiếp tục?'))return
+ }
+ sending=true;render();get('feedback').textContent='Đang gửi…';
+ try{
+  const data=await api(action,payload);
+  get('feedback').textContent=payload.serial+' · '+(data.message||'Đã gửi yêu cầu.')
+ }catch(e){get('feedback').textContent='Kiểm tra trạng thái thiết bị trước khi thử lại. '+e.message}
+ finally{sending=false;reset();render();refresh()}
+}
+get('autoAll').onclick=()=>send('run',{task:'hall10',mode:'execute'},goalNote);
+get('run').onclick=()=>send('run');get('stop').onclick=()=>send('stop');get('refresh').onclick=refresh;
+render();if(permitted){
+ refresh();setInterval(refresh,5000);setInterval(capture,2000);
+ document.addEventListener('visibilitychange',()=>{if(document.hidden)clearFrame();else{refresh();capture()}});
+ window.addEventListener('pagehide',()=>{eraseCode();clearFrame()})
+}
+</script></body></html>
